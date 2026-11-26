@@ -242,7 +242,10 @@ async function loadWx(){
   try{
     const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.1796&longitude=129.0756&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=Asia%2FSeoul&start_date="+DAYS[0]+"&end_date="+DAYS[4]);
     const d=await r.json();
-    if(!d.daily)throw 0;
+    if(!d.daily){
+      DAYS.forEach((_,i)=>{const el=document.getElementById("wx"+i);if(el)el.innerHTML='<span class="ico">📅</span>預報未出（出發前16日內自動顯示）'});
+      return;
+    }
     DAYS.forEach((day,i)=>{
       const j=d.daily.time.indexOf(day);
       const el=document.getElementById("wx"+i);
@@ -254,7 +257,7 @@ async function loadWx(){
       el.classList.remove("err");
     });
   }catch(e){
-    DAYS.forEach((_,i)=>{const el=document.getElementById("wx"+i);if(el){el.classList.add("err");el.textContent="⚠️ 天氣讀取失敗"}});
+    DAYS.forEach((_,i)=>{const el=document.getElementById("wx"+i);if(el){el.classList.add("err");el.textContent="⚠️ 天氣讀取失敗，請檢查網絡"}});
   }
 }
 loadWx();
