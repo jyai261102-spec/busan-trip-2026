@@ -356,7 +356,7 @@ setInterval(loadWx,30*60*1000);
 const KEY="busan2026checklist";
 function loadCL(){
   let s={};try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-  document.querySelectorAll(".cl").forEach(ul=>{
+  document.querySelectorAll(".cl[data-key]").forEach(ul=>{
     const k=ul.dataset.key;
     ul.querySelectorAll("li").forEach((li,idx)=>{
       const ck=li.querySelector("input");
@@ -369,7 +369,7 @@ function loadCL(){
 }
 function saveCL(){
   const s={};
-  document.querySelectorAll(".cl").forEach(ul=>{
+  document.querySelectorAll(".cl[data-key]").forEach(ul=>{
     const k=ul.dataset.key;
     ul.querySelectorAll("li").forEach((li,idx)=>{if(li.querySelector("input").checked)s[k+idx]=1});
   });
