@@ -52,6 +52,34 @@
   .clhead{font-size:15px;font-weight:800;color:var(--navy);margin:16px 0 4px;padding-bottom:6px;border-bottom:2px solid #f0d9a8}
   .btn{display:inline-block;background:var(--coral);color:#fff;border:none;border-radius:10px;padding:9px 18px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:14px}
   .prog{font-size:12.5px;color:#777;margin-top:8px;text-align:right}
+  /* tabs scroll on small screens */
+  nav.tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 auto;white-space:nowrap}
+  /* expenses */
+  .exprow{display:flex;gap:10px;padding:9px 4px;border-bottom:1px dashed #e6e0d4;font-size:13.5px;align-items:flex-start}
+  .exprow:last-child{border-bottom:none}
+  .exprow .e{flex:1;min-width:0}
+  .exprow .nm{font-weight:700;word-break:break-word}
+  .exprow .mt{font-size:11.5px;color:#7a7468;margin-top:2px}
+  .exprow .am{text-align:right;white-space:nowrap;font-weight:800;color:var(--navy)}
+  .exprow .am small{display:block;font-weight:600;font-size:11px;color:#7a7468}
+  .del{background:none;border:none;color:#c0392b;font-size:20px;cursor:pointer;line-height:1;padding:0 4px}
+  .field{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin:10px 0 4px}
+  .field input,.field select{width:100%;border:1px solid #d8d2c4;border-radius:10px;padding:9px 11px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+  .row2{display:flex;gap:10px;flex-wrap:wrap}
+  .row2 .field{flex:1;min-width:140px}
+  #drop{border:2px dashed #c9d4dc;border-radius:14px;padding:18px 14px;text-align:center;font-size:13px;color:#6d675c;background:#fbfcfd;cursor:pointer}
+  #drop.hot{border-color:var(--coral);background:#fff5f2}
+  #preview,#ocrThumb{display:none;max-width:100%;border-radius:12px;margin-top:10px}
+  #ocrThumb{max-height:180px;object-fit:cover}
+  #ocrStatus{font-size:12.5px;color:#7a7468;margin-top:8px;min-height:18px}
+  .btn2{display:inline-block;background:#eef2f6;color:var(--navy);border:1px solid #d3dade;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:14px;margin-right:8px}
+  .muted{font-size:11.5px;color:#8a8272;margin-top:6px}
+  .addcl{margin-top:16px;border-top:2px dashed #e6e0d4;padding-top:12px}
+  .newclname{width:100%;border:1px solid #d8d2c4;border-radius:10px;padding:9px 11px;font-size:14px;font-family:inherit;margin:6px 0}
+  .newclitems{width:100%;border:1px solid #d8d2c4;border-radius:10px;padding:9px 11px;font-size:13.5px;font-family:inherit;min-height:68px;resize:vertical;margin:6px 0}
+  .clhead .rm{background:none;border:none;color:#c0392b;font-size:12px;font-weight:700;cursor:pointer;margin-left:8px;float:right}
   a{color:var(--blue)}
 </style>
 </head>
@@ -72,7 +100,8 @@
   <button id="tb0" class="on" onclick="showTab(0)">📅 每日行程</button>
   <button id="tb1" onclick="showTab(1)">🎡 活動</button>
   <button id="tb2" onclick="showTab(2)">🍜 美食</button>
-  <button id="tb3" onclick="showTab(3)">✅ Checklist</button>
+  <button id="tb3" onclick="showTab(3)">💰 消費</button>
+  <button id="tb4" onclick="showTab(4)">✅ Checklist</button>
 </nav>
 
 <!-- ============ TAB 0: 每日行程 ============ -->
@@ -227,9 +256,62 @@
     <li><input type="checkbox"><span>摺疊購物袋（掃童裝用）</span></li>
     <li><input type="checkbox"><span>出發前24小時網上check-in（T'way）</span></li>
   </ul>
+  <div class="addcl">
+    <div class="clhead">➕ 我嘅清單</div>
+    <input class="newclname" id="newCLName" placeholder="清單名稱，例如：出發前備忘">
+    <textarea class="newclitems" id="newCLItems" placeholder="每行一項，例如：護照翻譯&#10;機場接送"></textarea>
+    <button class="btn" id="addCLBtn" style="margin-top:8px">新增清單</button>
+    <div id="custBox" style="margin-top:6px"></div>
+  </div>
   <button class="btn" onclick="resetCL()">🔄 全部重設</button>
   <div class="prog" id="clProg"></div>
 </div>
+</div>
+
+<!-- ============ TAB 4: 消費 ============ -->
+<div id="pane4" class="tabpane">
+  <div class="card">
+    <div class="clhead">📷 收據照片 → 自動整理</div>
+    <div id="drop">點選上傳／拍照，或把圖片拖到這裡<br><span class="muted">手機可直接用相機；首次辨識要下載語言資料（約 10–20 MB，需網絡）</span></div>
+    <input type="file" id="receiptImg" accept="image/*" capture="environment" hidden>
+    <img id="preview" alt="收據預覽">
+    <div style="margin-top:10px">
+      <button class="btn" id="ocrBtn" disabled>開始辨識</button>
+    </div>
+    <div id="ocrStatus"></div>
+
+    <div id="ocrForm" hidden>
+      <label class="field">店名／地點<input id="fShop" placeholder="例如 本錢豬肉湯飯"></label>
+      <div class="row2">
+        <label class="field">日期<input type="date" id="fDate"></label>
+        <label class="field">類別
+          <select id="fCat">
+            <option value="">選擇…</option>
+            <option>飲食</option><option>交通</option><option>門票</option><option>購物</option><option>住宿</option><option>其他</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field">金額（韓元）<input type="number" id="fKrw" min="0" step="100" placeholder="12000"></label>
+        <label class="field">≈ 港幣<input type="text" id="fHkd" readonly></label>
+      </div>
+      <label class="field">備註<input id="fNote" placeholder="可選"></label>
+      <img id="ocrThumb" alt="收據">
+      <div style="margin-top:12px">
+        <button class="btn" id="saveExpense">儲存這筆消費</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clhead">已記消費 <span id="expTotal" class="muted" style="font-weight:400"></span></div>
+    <div id="expList"></div>
+    <div style="margin-top:14px">
+      <button class="btn2" id="exportExp">匯出 JSON</button>
+      <label class="btn2">匯入<input type="file" id="importExp" accept="application/json,.json" hidden></label>
+    </div>
+    <div class="muted">資料存在你嘅瀏覽器（手機／電腦分開唔共通）。用「匯出 JSON」定期備份。</div>
+  </div>
 </div>
 
 <div class="note" style="text-align:center">Busan Family Trip 2026 · 12/27–12/31｜天氣每次開頁自動更新（Open-Meteo）｜✅ Checklist 自動儲存喺你手機</div>
@@ -297,8 +379,273 @@ function progCL(){
   const all=document.querySelectorAll(".cl input").length,done=document.querySelectorAll(".cl input:checked").length;
   document.getElementById("clProg").textContent="✅ "+done+" / "+all+" 完成";
 }
-function resetCL(){if(confirm("確定清除全部勾選？")){localStorage.removeItem(KEY);loadCL()}}
+function resetCL(){if(confirm("確定清除全部勾選？")){localStorage.removeItem(KEY);custLists.forEach(L=>L.items.forEach(i=>i.done=false));saveCust();loadCL()}}
+/* ===== 我自己新增的清單 ===== */
+const CUST_KEY="busan2...ists";
+let custLists=[];
+function loadCust(){try{const s=JSON.parse(localStorage.getItem(CUST_KEY)||"[]");custLists=Array.isArray(s)?s:[]}catch(e){custLists=[]}}
+function saveCust(){try{localStorage.setItem(CUST_KEY,JSON.stringify(custLists))}catch(e){alert("儲存失敗：瀏覽器儲存空間已滿")}renderCust();progCL()}
+function renderCust(){
+  const box=document.getElementById("custBox"); if(!box) return;
+  box.innerHTML="";
+  custLists.forEach((L,gi)=>{
+    const card=document.createElement("div"); card.className="card";
+    const h=document.createElement("div"); h.className="clhead";
+    h.appendChild(document.createTextNode("🧾 "));
+    const nm=document.createElement("span"); nm.textContent=L.name; h.appendChild(nm);
+    const rm=document.createElement("button"); rm.className="rm"; rm.textContent="刪除";
+    rm.onclick=()=>{if(confirm("刪除「"+L.name+"」？")){custLists.splice(gi,1);saveCust()}};
+    h.appendChild(rm); card.appendChild(h);
+    const ul=document.createElement("ul"); ul.className="cl";
+    L.items.forEach((it)=>{
+      const li=document.createElement("li");
+      const ck=document.createElement("input"); ck.type="checkbox"; ck.checked=!!it.done;
+      ck.onchange=()=>{it.done=ck.checked; li.classList.toggle("done",ck.checked); saveCust()};
+      const sp=document.createElement("span"); sp.textContent=it.text;
+      li.append(ck,sp); ul.appendChild(li);
+    });
+    card.appendChild(ul); box.appendChild(card);
+  });
+  progCL();
+}
+document.getElementById("addCLBtn").onclick=()=>{
+  const name=document.getElementById("newCLName").value.trim();
+  const items=document.getElementById("newCLItems").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  if(!name) return alert("請輸入清單名稱");
+  if(!items.length) return alert("請輸入至少一項（每行一項）");
+  custLists.push({name,items:items.map(t=>({text:t,done:false}))});
+  document.getElementById("newCLName").value="";
+  document.getElementById("newCLItems").value="";
+  saveCust();
+};
+/* ===== 消費：收據 OCR（Tesseract.js，全程喺瀏覽器運作） ===== */
+const EXP_KEY="***";
+const KRW_TO_HKD=0.0055; /* ₩1,000 ≈ HK$5.5 */
+const CATEGORIES=["飲食","交通","門票","購物","住宿","其他"];
+let expenses=[];
+let selectedFile=null, previewURL=null;
+
+function hkdOf(krw){return Math.round((Number(krw)||0)*KRW_TO_HKD)}
+const fmt=n=>(Number(n)||0).toLocaleString("en-US");
+
+function loadExp(){try{const s=JSON.parse(localStorage.getItem(EXP_KEY)||"[]");expenses=Array.isArray(s)?s:[]}catch(e){expenses=[]}}
+function saveExp(){try{localStorage.setItem(EXP_KEY,JSON.stringify(expenses))}catch(e){alert("儲存失敗：瀏覽器儲存空間已滿。請匯出 JSON 後刪除部分收據圖。")}}
+function renderExp(){
+  const box=document.getElementById("expList"); if(!box) return;
+  box.innerHTML="";
+  const tot=expenses.reduce((s,e)=>s+(Number(e.krw)||0),0);
+  document.getElementById("expTotal").textContent="· 共 "+expenses.length+" 筆 · ₩"+fmt(tot)+" · ≈HK$"+hkdOf(tot);
+  if(!expenses.length){
+    box.innerHTML='<div class="muted">暫時沒有記錄。用上方拍照或上傳收據。</div>'; return;
+  }
+  [...expenses].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")) || (b.createdAt||0)-(a.createdAt||0)).forEach(e=>{
+    const row=document.createElement("div"); row.className="exprow";
+    const info=document.createElement("div"); info.className="e";
+    const nm=document.createElement("div"); nm.className="nm"; nm.textContent=e.shop||"（未填店名）";
+    const mt=document.createElement("div"); mt.className="mt";
+    const parts=[]; if(e.date) parts.push(e.date); if(e.cat) parts.push(e.cat); if(e.note) parts.push(e.note);
+    mt.textContent=parts.join(" · ");
+    info.append(nm,mt);
+    const am=document.createElement("div"); am.className="am";
+    am.innerHTML="₩"+fmt(e.krw)+"<small>HK$"+hkdOf(e.krw)+"</small>";
+    const del=document.createElement("button"); del.className="del"; del.textContent="×"; del.title="刪除";
+    del.onclick=()=>{if(confirm("刪除這筆消費？")){expenses=expenses.filter(x=>x.id!==e.id); saveExp(); renderExp()}};
+    row.append(info,am,del); box.appendChild(row);
+  });
+}
+
+function makeThumb(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const max=800; let w=img.width,h=img.height;
+      if(w>max){h=h*max/w; w=max}
+      const c=document.createElement("canvas"); c.width=Math.round(w); c.height=Math.round(h);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      res(c.toDataURL("image/jpeg",0.6));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("圖片無法讀取"))};
+    img.src=url;
+  });
+}
+
+function setReceiptFile(f){
+  if(!f||!f.type||f.type.indexOf("image/")!==0) return alert("請選圖片（jpg / png）");
+  selectedFile=f;
+  if(previewURL) URL.revokeObjectURL(previewURL);
+  previewURL=URL.createObjectURL(f);
+  const pv=document.getElementById("preview");
+  pv.src=previewURL; pv.style.display="block";
+  document.getElementById("ocrForm").hidden=true;
+  document.getElementById("ocrThumb").style.display="none";
+  document.getElementById("ocrStatus").textContent="圖片已附上，按「開始辨識」。";
+  document.getElementById("ocrBtn").disabled=false;
+}
+
+/* ===== OCR 文字 → 店名／日期／金額（加粗抓總數，否則取最大數字） ===== */
+const DATE_RE=/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/;
+const HIDE_LINES=/^(tel|tel\.?|전화|사업자|대표|주소|address|www\.|http|영수증|card approval|승인|승인번호|카드|현금|금액|수량|단가|합계|total|subtotal|change|receive)/i;
+const TOTAL_KW=/합계|총액|총\s*금액|결제\s*금액|total|amount|balance|payment/i;
+
+function parseReceipt(text){
+  const lines=String(text||"").split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const numsIn=s=>{
+    const isDate=/^\d{4}[-./]\d{1,2}[-./]\d{1,2}/.test(s);
+    return [...s.matchAll(/\d[\d,]*/g)].map(m=>m[0].replace(/,/g,"")).map(Number)
+      .filter(n=>n>=1000&&n<1000000000)
+      .filter(n=>!(isDate&&n>=1900&&n<=2100));
+  };
+  let total=0;
+  lines.forEach(l=>{
+    if(TOTAL_KW.test(l)){const a=Math.max(0,...numsIn(l)); if(a>total) total=a}
+  });
+  if(!total){
+    lines.forEach(l=>{
+      if(/^\d{4}[-./]\d{1,2}[-./]\d{1,2}/.test(l)) return;
+      const a=Math.max(0,...numsIn(l)); if(a>total) total=a;
+    });
+  }
+  const norm=s=>String(s).toUpperCase().replace(/[\s\-_]/g,"");
+  const up=norm(text);
+  const ALIAS=[
+    ["본전돼지국밥",40],["본전",25],["이삭토스트",40],["이삭",15],["노홍만두",40],
+    ["기원밀면",30],["자갈치시장",40],["자갈치",20],["씨앗호떡",25],
+    ["대가네",20],["마산집",20],["할매국밥",25],
+    ["SEA LIFE",35],["SEALIFE",35],["LOTTE WORLD",35],["롯데월드",35],
+    ["SKYLINE",25],["LUge",15],["GIMHAE",25],["김해",20],["AIRPORT",20],["공항",15],
+    ["TAXI",15],["택시",15]
+  ];
+  let best={name:"",score:0};
+  ALIAS.forEach(([a,p])=>{const n=norm(a); if(n&&up.includes(n)&&p>best.score) best={name:a,score:p}});
+  if(!best.name){
+    const cands=lines.filter(l=>{
+      if(numsIn(l).length && !/[A-Za-z가-힣]/.test(l)) return false;
+      if(HIDE_LINES.test(l)) return false;
+      if(/^\d+$/.test(l)) return false;
+      return l.length>=2 && l.length<=40;
+    });
+    if(cands.length) best={name:cands[0].slice(0,40),score:1};
+  }
+  let date="";
+  const dm=String(text).match(DATE_RE);
+  if(dm) date=dm[1]+"-"+dm[2].padStart(2,"0")+"-"+dm[3].padStart(2,"0");
+  let cat="";
+  if(/식당|카페|커피|분식|menu|food|dining|restaurant|cafe/i.test(text)) cat="飲食";
+  else if(/택시|taxi|주유|주차|subway|지하철|교통|transport/i.test(text)) cat="交通";
+  else if(/입장|입장료|ticket|아쿠아리움|놀이공원|롯데월드|sea life|luge|루지/i.test(text)) cat="門票";
+  else if(/숙소|호텔|hotel|숙박/i.test(text)) cat="住宿";
+  return {shop:best.name,date,krw:total,cat,note:""};
+}
+
+let ocrWorker=null;
+async function getWorker(){
+  if(ocrWorker) return ocrWorker;
+  if(typeof Tesseract==="undefined") throw new Error("Tesseract 庫未載入（需網絡）");
+  ocrWorker=await Tesseract.createWorker("kor+eng",1,{logger:m=>{
+    const st=document.getElementById("ocrStatus");
+    if(m.status==="loading language traineddata") st.textContent="下載語言資料… "+Math.round((m.progress||0)*100)+"%";
+    else if(m.status==="initializing api") st.textContent="準備辨識…";
+    else if(m.status==="recognizing text") st.textContent="辨識中… "+Math.round((m.progress||0)*100)+"%";
+  }});
+  return ocrWorker;
+}
+
+document.getElementById("receiptImg").addEventListener("change",e=>{if(e.target.files[0]) setReceiptFile(e.target.files[0])});
+const dropEl=document.getElementById("drop");
+dropEl.addEventListener("click",()=>document.getElementById("receiptImg").click());
+["dragover","dragenter"].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add("hot")}));
+["dragleave","drop"].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.remove("hot")}));
+dropEl.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) setReceiptFile(f)});
+
+document.getElementById("ocrBtn").onclick=async ()=>{
+  if(!selectedFile) return;
+  const btn=document.getElementById("ocrBtn"); btn.disabled=true;
+  document.getElementById("ocrStatus").textContent="準備辨識…（首次需要下載語言資料）";
+  try{
+    const w=await getWorker();
+    const out=await w.recognize(selectedFile);
+    const p=parseReceipt(out.data&&out.data.text);
+    document.getElementById("fShop").value=p.shop||"";
+    document.getElementById("fDate").value=p.date||new Date().toISOString().slice(0,10);
+    document.getElementById("fKrw").value=p.krw||"";
+    document.getElementById("fHkd").value=p.krw?hkdOf(p.krw):"";
+    document.getElementById("fCat").value=p.cat||"";
+    document.getElementById("ocrForm").hidden=false;
+    makeThumb(selectedFile).then(t=>{
+      const th=document.getElementById("ocrThumb");
+      th.src=t; th.dataset.thumb=t; th.style.display="block";
+    }).catch(()=>{});
+    document.getElementById("ocrStatus").textContent="辨識完成——請檢查店名同金額，再按儲存。";
+    document.getElementById("fShop").focus();
+  }catch(err){
+    ocrWorker=null;
+    document.getElementById("ocrStatus").textContent="辨識失敗："+err.message+"（可直接手動填寫）";
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+document.getElementById("fKrw").addEventListener("input",()=>{
+  const v=Math.round(Number(document.getElementById("fKrw").value)||0);
+  document.getElementById("fHkd").value=v?hkdOf(v):"";
+});
+
+document.getElementById("saveExpense").onclick=()=>{
+  const shop=document.getElementById("fShop").value.trim();
+  const krw=Math.round(Number(document.getElementById("fKrw").value)||0);
+  if(!shop) return alert("請填店名");
+  if(!krw||krw<=0) return alert("請填正確金額");
+  const th=document.getElementById("ocrThumb");
+  expenses.push({
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    date:document.getElementById("fDate").value||new Date().toISOString().slice(0,10),
+    shop,cat:document.getElementById("fCat").value,krw,
+    note:document.getElementById("fNote").value.trim(),
+    thumb:th.dataset.thumb||"",createdAt:Date.now()
+  });
+  saveExp(); renderExp();
+  document.getElementById("ocrForm").hidden=true;
+  document.getElementById("ocrThumb").style.display="none";
+  document.getElementById("ocrThumb").removeAttribute("src");
+  document.getElementById("ocrThumb").dataset.thumb="";
+  document.getElementById("fShop").value=""; document.getElementById("fDate").value="";
+  document.getElementById("fKrw").value=""; document.getElementById("fHkd").value="";
+  document.getElementById("fCat").value=""; document.getElementById("fNote").value="";
+  document.getElementById("ocrStatus").textContent="已儲存。";
+  if(previewURL){URL.revokeObjectURL(previewURL); previewURL=null}
+  selectedFile=null;
+  document.getElementById("receiptImg").value="";
+  document.getElementById("preview").style.display="none";
+  document.getElementById("ocrBtn").disabled=true;
+};
+
+document.getElementById("exportExp").onclick=()=>{
+  const blob=new Blob([JSON.stringify(expenses,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="busan-expenses-"+new Date().toISOString().slice(0,10)+".json";
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+document.getElementById("importExp").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const s=JSON.parse(r.result);
+      if(!Array.isArray(s)) throw new Error("format");
+      expenses=expenses.concat(s.filter(x=>x&&x.shop&&x.krw));
+      saveExp(); renderExp();
+      alert("已匯入 "+s.length+" 筆");
+    }catch(err){alert("檔案格式不正確")}
+  };
+  r.readAsText(f);
+});
+
+loadCust(); renderCust(); loadExp(); renderExp();
 loadCL();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 </body>
 </html>
