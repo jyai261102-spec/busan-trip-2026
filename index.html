@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
 <title>釜山親子遊 2026｜12月27–31日</title>
 <style>
   :root{--navy:#1e3a5f;--blue:#2d6a9f;--coral:#e8674a;--gold:#d4a017;--green:#1c7a43;--ink:#2b2b2b}
@@ -381,7 +382,7 @@ function progCL(){
 }
 function resetCL(){if(confirm("確定清除全部勾選？")){localStorage.removeItem(KEY);custLists.forEach(L=>L.items.forEach(i=>i.done=false));saveCust();loadCL()}}
 /* ===== 我自己新增的清單 ===== */
-const CUST_KEY="busan2...ists";
+const CUST_KEY="busan2026customlists";
 let custLists=[];
 function loadCust(){try{const s=JSON.parse(localStorage.getItem(CUST_KEY)||"[]");custLists=Array.isArray(s)?s:[]}catch(e){custLists=[]}}
 function saveCust(){try{localStorage.setItem(CUST_KEY,JSON.stringify(custLists))}catch(e){alert("儲存失敗：瀏覽器儲存空間已滿")}renderCust();progCL()}
@@ -419,7 +420,7 @@ document.getElementById("addCLBtn").onclick=()=>{
   saveCust();
 };
 /* ===== 消費：收據 OCR（Tesseract.js，全程喺瀏覽器運作） ===== */
-const EXP_KEY="***";
+const EXP_KEY="busan2026expenses";
 const KRW_TO_HKD=0.0055; /* ₩1,000 ≈ HK$5.5 */
 const CATEGORIES=["飲食","交通","門票","購物","住宿","其他"];
 let expenses=[];
@@ -531,7 +532,7 @@ function parseReceipt(text){
   const dm=String(text).match(DATE_RE);
   if(dm) date=dm[1]+"-"+dm[2].padStart(2,"0")+"-"+dm[3].padStart(2,"0");
   let cat="";
-  if(/식당|카페|커피|분식|menu|food|dining|restaurant|cafe/i.test(text)) cat="飲食";
+  if(/식당|카페|커피|분식|국밥|만두|밀면|국수|고기|menu|food|dining|restaurant|cafe/i.test(text)) cat="飲食";
   else if(/택시|taxi|주유|주차|subway|지하철|교통|transport/i.test(text)) cat="交通";
   else if(/입장|입장료|ticket|아쿠아리움|놀이공원|롯데월드|sea life|luge|루지/i.test(text)) cat="門票";
   else if(/숙소|호텔|hotel|숙박/i.test(text)) cat="住宿";
