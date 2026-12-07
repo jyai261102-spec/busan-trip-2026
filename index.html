@@ -76,6 +76,8 @@
   #ocrThumb{max-height:180px;object-fit:cover}
   #ocrStatus{font-size:12.5px;color:#7a7468;margin-top:8px;min-height:18px}
   .btn2{display:inline-block;background:#eef2f6;color:var(--navy);border:1px solid #d3dade;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:14px;margin-right:8px}
+  .upopts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .upopts .btn2{margin-top:0}
   .muted{font-size:11.5px;color:#8a8272;margin-top:6px}
   .addcl{margin-top:16px;border-top:2px dashed #e6e0d4;padding-top:12px}
   .newclname{width:100%;border:1px solid #d8d2c4;border-radius:10px;padding:9px 11px;font-size:14px;font-family:inherit;margin:6px 0}
@@ -273,8 +275,15 @@
 <div id="pane3" class="tabpane">
   <div class="card">
     <div class="clhead">📷 收據照片 → 自動整理</div>
-    <div id="drop">點選上傳／拍照，或把圖片拖到這裡<br><span class="muted">手機可直接用相機；首次辨識要下載語言資料（約 10–20 MB，需網絡）</span></div>
-    <input type="file" id="receiptImg" accept="image/*" capture="environment" hidden>
+    <div id="drop">拍照／上載／揀檔案，或把圖片拖到這裡<br><span class="muted">支援圖片（jpg / png / webp）同 PDF；首次辨識要下載語言資料（約 10–20 MB，需網絡）</span></div>
+    <div class="upopts">
+      <button type="button" class="btn2" id="camBtn">📷 拍照</button>
+      <button type="button" class="btn2" id="imgBtn">🖼️ 上載圖片</button>
+      <button type="button" class="btn2" id="fileBtn">📎 檔案</button>
+    </div>
+    <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+    <input type="file" id="imgInput" accept="image/*" hidden>
+    <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" hidden>
     <img id="preview" alt="收據預覽">
     <div style="margin-top:10px">
       <button class="btn" id="ocrBtn" disabled>開始辨識</button>
@@ -471,17 +480,50 @@ function makeThumb(file){
   });
 }
 
+const isPDF=f=>!!f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));
+let isPdfSelected=false, currentThumb="";
+
+async function pdfPage1(file){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const page=await pdf.getPage(1);
+  const vp=page.getViewport({scale:1.5});
+  const c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+  await page.render({canvasContext:c.getContext("2d"), viewport:vp}).promise;
+  const max=800; let w=c.width,h=c.height;
+  if(w>max){h=h*max/w; w=max}
+  const t=document.createElement("canvas"); t.width=Math.round(w); t.height=Math.round(h);
+  t.getContext("2d").drawImage(c,0,0,t.width,t.height);
+  return {url:c.toDataURL("image/jpeg",0.8), thumb:t.toDataURL("image/jpeg",0.6), pages:pdf.numPages};
+}
+
 function setReceiptFile(f){
-  if(!f||!f.type||f.type.indexOf("image/")!==0) return alert("請選圖片（jpg / png）");
-  selectedFile=f;
-  if(previewURL) URL.revokeObjectURL(previewURL);
-  previewURL=URL.createObjectURL(f);
+  if(!f) return;
+  if(!(f.type&&f.type.indexOf("image/")===0) && !isPDF(f)) return alert("請選圖片或 PDF");
+  selectedFile=f; isPdfSelected=isPDF(f); currentThumb="";
   const pv=document.getElementById("preview");
-  pv.src=previewURL; pv.style.display="block";
+  const st=document.getElementById("ocrStatus");
   document.getElementById("ocrForm").hidden=true;
-  document.getElementById("ocrThumb").style.display="none";
-  document.getElementById("ocrStatus").textContent="圖片已附上，按「開始辨識」。";
+  const th=document.getElementById("ocrThumb");
+  th.style.display="none"; th.removeAttribute("src"); th.dataset.thumb="";
   document.getElementById("ocrBtn").disabled=false;
+
+  if(isPdfSelected){
+    pv.style.display="block"; pv.removeAttribute("src");
+    st.textContent="讀取 PDF…";
+    pdfPage1(f).then(d=>{
+      pv.src=d.url;
+      currentThumb=d.thumb||"";
+      st.textContent="已選 PDF（共 "+d.pages+" 頁）——按「開始辨識」";
+    }).catch(()=>{
+      st.textContent="無法讀取 PDF（需網絡載入 PDF 庫）";
+      document.getElementById("ocrBtn").disabled=true;
+    });
+  } else {
+    if(previewURL) URL.revokeObjectURL(previewURL);
+    previewURL=URL.createObjectURL(f);
+    pv.src=previewURL; pv.style.display="block";
+    st.textContent="圖片已附上，按「開始辨識」。";
+  }
 }
 
 /* ===== OCR 文字 → 店名／日期／金額（加粗抓總數，否則取最大數字） ===== */
@@ -552,9 +594,17 @@ async function getWorker(){
   return ocrWorker;
 }
 
-document.getElementById("receiptImg").addEventListener("change",e=>{if(e.target.files[0]) setReceiptFile(e.target.files[0])});
+["camInput","imgInput","fileInput"].forEach(id=>{
+  document.getElementById(id).addEventListener("change",e=>{
+    if(e.target.files[0]) setReceiptFile(e.target.files[0]);
+    e.target.value="";
+  });
+});
+document.getElementById("camBtn").onclick=()=>document.getElementById("camInput").click();
+document.getElementById("imgBtn").onclick=()=>document.getElementById("imgInput").click();
+document.getElementById("fileBtn").onclick=()=>document.getElementById("fileInput").click();
 const dropEl=document.getElementById("drop");
-dropEl.addEventListener("click",()=>document.getElementById("receiptImg").click());
+dropEl.addEventListener("click",()=>document.getElementById("fileInput").click());
 ["dragover","dragenter"].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add("hot")}));
 ["dragleave","drop"].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.remove("hot")}));
 dropEl.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) setReceiptFile(f)});
@@ -562,26 +612,53 @@ dropEl.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files&
 document.getElementById("ocrBtn").onclick=async ()=>{
   if(!selectedFile) return;
   const btn=document.getElementById("ocrBtn"); btn.disabled=true;
-  document.getElementById("ocrStatus").textContent="準備辨識…（首次需要下載語言資料）";
+  const st=document.getElementById("ocrStatus");
+  st.textContent="準備辨識…（首次需要下載語言資料）";
   try{
-    const w=await getWorker();
-    const out=await w.recognize(selectedFile);
-    const p=parseReceipt(out.data&&out.data.text);
+    let text="", thumb="", totalPages=1;
+    if(isPdfSelected){
+      if(typeof pdfjsLib==="undefined") throw new Error("PDF 庫未載入（需網絡）");
+      const pdf=await pdfjsLib.getDocument({data:await selectedFile.arrayBuffer()}).promise;
+      totalPages=pdf.numPages;
+      const page=await pdf.getPage(1);
+      const vp=page.getViewport({scale:2});
+      const c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+      await page.render({canvasContext:c.getContext("2d"), viewport:vp}).promise;
+      const max=800; let w=c.width,h=c.height;
+      if(w>max){h=h*max/w; w=max}
+      const t=document.createElement("canvas"); t.width=Math.round(w); t.height=Math.round(h);
+      t.getContext("2d").drawImage(c,0,0,t.width,t.height);
+      thumb=t.toDataURL("image/jpeg",0.6);
+      const w2=await getWorker();
+      const out=await w2.recognize(c);
+      text=(out.data&&out.data.text)||"";
+    } else {
+      const w2=await getWorker();
+      const out=await w2.recognize(selectedFile);
+      text=(out.data&&out.data.text)||"";
+      thumb=await makeThumb(selectedFile);
+    }
+
+    const p=parseReceipt(text);
     document.getElementById("fShop").value=p.shop||"";
     document.getElementById("fDate").value=p.date||new Date().toISOString().slice(0,10);
     document.getElementById("fKrw").value=p.krw||"";
     document.getElementById("fHkd").value=p.krw?hkdOf(p.krw):"";
     document.getElementById("fCat").value=p.cat||"";
     document.getElementById("ocrForm").hidden=false;
-    makeThumb(selectedFile).then(t=>{
-      const th=document.getElementById("ocrThumb");
-      th.src=t; th.dataset.thumb=t; th.style.display="block";
-    }).catch(()=>{});
-    document.getElementById("ocrStatus").textContent="辨識完成——請檢查店名同金額，再按儲存。";
+
+    const th=document.getElementById("ocrThumb");
+    if(thumb){ th.src=thumb; th.dataset.thumb=thumb; th.style.display="block"; }
+    else { th.removeAttribute("src"); th.dataset.thumb=""; th.style.display="none"; }
+    currentThumb=thumb||"";
+
+    st.textContent=totalPages>1
+      ? "PDF 共 "+totalPages+" 頁：只辨識第 1 頁；其餘頁請分開上載。"
+      : "辨識完成——請檢查店名同金額，再按儲存。";
     document.getElementById("fShop").focus();
   }catch(err){
     ocrWorker=null;
-    document.getElementById("ocrStatus").textContent="辨識失敗："+err.message+"（可直接手動填寫）";
+    st.textContent="辨識失敗："+err.message+"（可直接手動填寫）";
   }finally{
     btn.disabled=false;
   }
@@ -597,26 +674,26 @@ document.getElementById("saveExpense").onclick=()=>{
   const krw=Math.round(Number(document.getElementById("fKrw").value)||0);
   if(!shop) return alert("請填店名");
   if(!krw||krw<=0) return alert("請填正確金額");
-  const th=document.getElementById("ocrThumb");
   expenses.push({
     id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
     date:document.getElementById("fDate").value||new Date().toISOString().slice(0,10),
     shop,cat:document.getElementById("fCat").value,krw,
     note:document.getElementById("fNote").value.trim(),
-    thumb:th.dataset.thumb||"",createdAt:Date.now()
+    thumb:currentThumb||"",createdAt:Date.now()
   });
   saveExp(); renderExp();
   document.getElementById("ocrForm").hidden=true;
   document.getElementById("ocrThumb").style.display="none";
   document.getElementById("ocrThumb").removeAttribute("src");
   document.getElementById("ocrThumb").dataset.thumb="";
+  currentThumb=""; isPdfSelected=false;
+  ["camInput","imgInput","fileInput"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("fShop").value=""; document.getElementById("fDate").value="";
   document.getElementById("fKrw").value=""; document.getElementById("fHkd").value="";
   document.getElementById("fCat").value=""; document.getElementById("fNote").value="";
   document.getElementById("ocrStatus").textContent="已儲存。";
   if(previewURL){URL.revokeObjectURL(previewURL); previewURL=null}
   selectedFile=null;
-  document.getElementById("receiptImg").value="";
   document.getElementById("preview").style.display="none";
   document.getElementById("ocrBtn").disabled=true;
 };
@@ -647,6 +724,8 @@ document.getElementById("importExp").addEventListener("change",e=>{
 loadCust(); renderCust(); loadExp(); renderExp();
 loadCL();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";</script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 </body>
 </html>
