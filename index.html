@@ -220,7 +220,7 @@
 </div>
 
 <!-- ============ TAB 3: Checklist ============ -->
-<div id="pane3" class="tabpane">
+<div id="pane4" class="tabpane">
 <div class="card">
   <div class="clhead">📄 證件／文書</div>
   <ul class="cl" data-key="doc">
@@ -269,7 +269,7 @@
 </div>
 
 <!-- ============ TAB 4: 消費 ============ -->
-<div id="pane4" class="tabpane">
+<div id="pane3" class="tabpane">
   <div class="card">
     <div class="clhead">📷 收據照片 → 自動整理</div>
     <div id="drop">點選上傳／拍照，或把圖片拖到這裡<br><span class="muted">手機可直接用相機；首次辨識要下載語言資料（約 10–20 MB，需網絡）</span></div>
@@ -320,7 +320,7 @@
 
 <script>
 function showTab(i){
-  document.querySelectorAll('.tabpane').forEach((p,j)=>p.classList.toggle('on',i===j));
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('on',p.id==='pane'+i));
   document.querySelectorAll('nav.tabs button').forEach((b,j)=>b.classList.toggle('on',i===j));
   window.scrollTo({top:0});
 }
