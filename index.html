@@ -45,6 +45,14 @@
   td{padding:7px 6px;border-bottom:1px solid #eee;vertical-align:top}
   tr.total td{font-weight:800;background:#fff3e0;border-top:2px solid var(--gold)}
   .note{font-size:11px;color:#9a917f;margin-top:8px}
+  details.guide summary{cursor:pointer;font-weight:800;color:var(--navy);font-size:15px;list-style:none}
+  details.guide summary::-webkit-details-marker{display:none}
+  details.guide summary::before{content:"▸ "}
+  details.guide[open] summary::before{content:"▾ "}
+  .guide-body{margin-top:10px}
+  .guide-body h4{margin:14px 0 4px;color:var(--navy);font-size:14px}
+  .guide-body ul{margin:6px 0 6px 18px;font-size:14px}
+  .guide-body li{margin:4px 0}
   .cl{list-style:none}
   .cl li{display:flex;align-items:flex-start;gap:10px;padding:9px 6px;border-bottom:1px dashed #e6e0d4;font-size:14.5px}
   .cl li:last-child{border-bottom:none}
@@ -228,12 +236,70 @@
 <!-- ============ TAB 3: Checklist ============ -->
 <div id="pane4" class="tabpane">
 <div class="card">
-  <div class="clhead">📄 證件／文書</div>
+  <div class="clhead">🛂 電子入境卡（e-Arrival Card）</div>
+  <details class="guide">
+    <summary>填寫全攻略｜抵韓前3天可填｜72小時有效｜免費</summary>
+    <div class="guide-body">
+      <div class="warnbox" style="margin-top:6px">
+        <b>先睇三句</b>
+        <ul>
+          <li><b>係咩</b>：韓國入境時取代紙質入境表的網上申報；<b>唔係 K-ETA</b>。免費，唔需要批核。</li>
+          <li><b>幾時填</b>：抵韓前 <b>3 日起</b>可填（按韓國時間 KST）；填完後 <b>72 小時</b>內入境，否則失效，要重填。也可以到着、過關前填。</li>
+          <li><b>須唔須填</b>：原則上大部分外國遊客需要；有有效 K-ETA、居住卡、機組人員等可免/唔需；visa 持有人通常仍需填。用官方 <b>Navigator</b> 按護照/visa/K-ETA/住宿身分睇。</li>
+        </ul>
+      </div>
+
+      <h4>1. 準備資料</h4>
+      <ul>
+        <li>護照生日頁相片（要包括下面虛線的 MRZ 資料；手機相片可自動 OCR 填資料）</li>
+        <li>正確電子郵件（成功後會收到編號/確認）</li>
+        <li>入境日期＋航班/船次（TW640，12/27 06:20 落金海）</li>
+        <li>離境日期＋航班/船次（可選；TW639 12/31 21:50）</li>
+        <li>韓國住宿地址＋電話（Lion Hotel, Seomyeon）</li>
+        <li>入境目的、職業；成人/細路資料</li>
+      </ul>
+
+      <h4>2. 誰需填／唔需填（簡單睇）</h4>
+      <ul>
+        <li><b>14 歲以下</b>：唔可以自己填；要 14 歲以上的成人/同行人代填。2 歲細路尤其需要成人代填。</li>
+        <li><b>家庭</b>：如果大家入境日期/航班同，可一同提交（family/group；10 人或以上建議用電腦）。每個細路資料/護照照片仍要齊。</li>
+        <li><b>有 K-ETA</b>：通常唔需要再填 e-Arrival Card。<b>居住卡</b>（永久/海外韓國人）唔需要。<b>機組人員</b>唔需要。</li>
+        <li><b>visa 持有人</b>：原則上仍要完成 e-Arrival Card（visa 本身唔代表唔需填）；官方 navigator 会按你的身份提示。</li>
+        <li>如果唔确定，用官方 <b>e-Arrival Card Navigator</b> 选护照国籍/visa/K-ETA/居住卡/目的地，会提示。</li>
+      </ul>
+
+      <h4>3. 步驟（PC/手機皆可）</h4>
+      <table>
+        <tr><th>步驟</th><th>做咩</th></tr>
+        <tr><td>1</td><td>打開官方 <a href="https://www.e-arrivalcard.go.kr/portal/guide/eacGuide.do">Guide</a>／主站 <a href="https://www.e-arrivalcard.go.kr">e-arrivalcard.go.kr</a>；先同意條款、填 email。<b>只用官方網址，假網站要小心。</b></td></tr>
+        <tr><td>2</td><td>上傳護照生日頁相片（含 MRZ 虛線）；系統 OCR 自動填姓名/出生/護照號等，核對無誤。</td></tr>
+        <tr><td>3</td><td>填行程：入境日期/航班、離境日期/航班（可選）、入境目的、住宿地址/電話、職業；成人/細路分開填。</td></tr>
+        <tr><td>4</td><td>核對所有資料（姓名拼寫、護照號、日期/航班、住宿）→ Submit。</td></tr>
+        <tr><td>5</td><td>成功後會 email 送 <b>編號/確認</b>；可在網站下載 PDF 或截圖。唔需要帶打印件，但搞清編號最好。</td></tr>
+      </table>
+
+      <h4>4. 呢段旅行的建議</h4>
+      <ul>
+        <li>4 人（2 大＋2 小），同架 TW640、12/27 06:20 落金海；如果網站支持家庭/group 一揽子提交，就用；唔支持就逐人提交，2 歲由成人代填。</li>
+        <li><b>唔好太早填</b>：72 小時有效。12/27 06:20 抵港，若 12/24 早填，可能 27 日早已失效；建議 <b>12/25–12/26</b> 填，保证落機時有效（12/24 也可，但留意 72 小時）。</li>
+        <li>KST 比香港時間快 1 小時；“3 天前”按韓國時間計算。網站有日期/可填日期提示。</li>
+        <li>如改變入境/住宿/離境日期，入境前可線上編輯；到達日期只能在首次提交後 3 天內修正。重新入境要重填。</li>
+        <li>帶手機截圖/PDF；機場入境時一般唔需要打印件，但有編號方便。</li>
+      </ul>
+
+      <div class="note">官方：<a href="https://www.e-arrivalcard.go.kr">e-arrivalcard.go.kr</a>｜<a href="https://www.e-arrivalcard.go.kr/portal/guide/eacGuide.do">Guide</a>｜<a href="https://www.immigration.go.kr">Korea Immigration</a>｜e-Arrival 免費；K-ETA 如需要另計費（通常 10,000 KRW）。資訊核實 2026-12-10；假網站/中介收費要小心。</div>
+    </div>
+  </details>
+  <div class="note">建議：12/25–12/26 填（12/27 06:20 落金海）；12/24 也可，但留意 72 小時。</div>
+</div>
+<div class="card">
+<div class="clhead">📄 證件／文書</div>
   <ul class="cl" data-key="doc">
     <li><input type="checkbox"><span>護照（4人全部，有效期6個月以上）</span></li>
     <li><input type="checkbox"><span>機票 TW640/TW639 電子票</span></li>
     <li><input type="checkbox"><span>酒店預訂確認（라이온호텔 4人房）</span></li>
     <li><input type="checkbox"><span>旅行保險（4人）</span></li>
+    <li><input type="checkbox"><span>電子入境卡（12/25–26 填；72 小時有效）</span></li>
     <li><input type="checkbox"><span>細路出世紙副本（入境查親子關係用）</span></li>
   </ul>
   <div class="clhead">👶 細路裝備（4歲＋2歲）</div>
